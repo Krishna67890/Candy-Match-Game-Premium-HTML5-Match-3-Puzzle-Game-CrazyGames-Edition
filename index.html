@@ -135,7 +135,6 @@
     border-radius:50%; animation:spin .8s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg)}}
 
-  /* About panel */
   #about{background:radial-gradient(circle at 50% 20%, #1e2436 0%, #12151f 65%, #07080c 100%);}
   .about-card{max-width:420px; width:100%; background:var(--panel); border:1px solid rgba(255,255,255,0.08);
     border-radius:20px; padding:26px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.6);}
@@ -306,9 +305,9 @@ const Audio = (() => {
   };
 })();
 
-/* ============ Save (localStorage — NOT SDK; SDK has no cloud save) ============ */
+/* ============ Save (localStorage) ============ */
 const Save = {
-  key:'candyMatchSave_v4',
+  key:'candyMatchSave_v5',
   data:{ unlocked:1, stars:{}, highScore:0, sound:true },
   load(){
     try{
@@ -324,9 +323,7 @@ const Save = {
 
 /* ============ Level generation (infinite) ============ */
 const CONFIG = { boardSize:8, scorePerCandy:40, baseTarget:1200, growth:1.18, maxMoves:22, minMoves:14 };
-
 function getLevelDef(n){
-  // Infinite: any level number works
   const target = Math.floor(CONFIG.baseTarget * Math.pow(CONFIG.growth, n-1));
   const moves = Math.max(CONFIG.minMoves, CONFIG.maxMoves - Math.floor((n-1)*0.4));
   const candyTypes = Math.min(6, 4 + Math.floor((n-1)/8));
@@ -491,7 +488,7 @@ function onTileTap(r,c){
   }
 }
 
-/* ============ Swap ============ */
+/* ============ Swap (combo reset per move) ============ */
 function attemptSwap(r1,c1,r2,c2){
   State.animating=true;
   const a=State.board[r1][c1], b=State.board[r2][c2];
@@ -507,7 +504,7 @@ function attemptSwap(r1,c1,r2,c2){
     const matches=findMatches();
     if(matches.length){
       State.movesLeft--; updateHUD();
-      resolveMatches(matches,0);
+      resolveMatches(matches, 0, new Set());
     } else {
       t1.appendChild(a); t2.appendChild(b);
       swapData(a,b,r2,c2,r1,c1);
@@ -516,46 +513,72 @@ function attemptSwap(r1,c1,r2,c2){
   },180);
 }
 
-/* ============ Unified resolve ============ */
-function resolveMatches(matches, comboLevel){
+/* ============ Unified resolve (combo bug fixed) ============ */
+function resolveMatches(matches, comboLevel, previouslyRemoved){
+  // Hard cap: cascade cannot exceed 8 steps
+  if(comboLevel > 8){
+    State.animating=false;
+    afterTurn();
+    return;
+  }
+
+  // Build removal set, skipping cells already removed in a previous cascade step
   const removeSet=new Set();
-  matches.forEach(m=>m.cells.forEach(([r,c])=>{ if(State.board[r][c]) removeSet.add(r+','+c); }));
+  matches.forEach(m=>m.cells.forEach(([r,c])=>{
+    const key=r+','+c;
+    if(State.board[r][c] && !previouslyRemoved.has(key)) removeSet.add(key);
+  }));
 
+  // Nothing new to remove → stop (prevents empty cascade loops)
+  if(removeSet.size===0){
+    State.animating=false;
+    afterTurn();
+    return;
+  }
+
+  // Specials ONLY on the first match (comboLevel===0). Cascades never spawn specials.
   const specials=[];
-  matches.forEach(m=>{
-    const len=m.len;
-    if(len===4){
-      const mid=m.cells[Math.floor(m.cells.length/2)];
-      const type=State.board[mid[0]][mid[1]]?.dataset.type;
-      if(type!==undefined) specials.push({r:mid[0],c:mid[1],type,special:m.dir==='h'?'striped-v':'striped-h'});
-    } else if(len>=5){
-      const mid=m.cells[Math.floor(m.cells.length/2)];
-      const type=State.board[mid[0]][mid[1]]?.dataset.type;
-      if(type!==undefined) specials.push({r:mid[0],c:mid[1],type,special:'bomb'});
-    }
-  });
-  const cellCount={};
-  matches.forEach(m=>m.cells.forEach(([r,c])=>{ const k=r+','+c; cellCount[k]=(cellCount[k]||0)+1; }));
-  Object.keys(cellCount).forEach(k=>{
-    if(cellCount[k]>=2){
-      const [r,c]=k.split(',').map(Number);
-      const type=State.board[r][c]?.dataset.type;
-      if(type!==undefined) specials.push({r,c,type,special:'wrapped'});
-    }
-  });
+  if(comboLevel===0){
+    matches.forEach(m=>{
+      const len=m.len;
+      if(len===4){
+        const mid=m.cells[Math.floor(m.cells.length/2)];
+        const type=State.board[mid[0]][mid[1]]?.dataset.type;
+        if(type!==undefined) specials.push({r:mid[0],c:mid[1],type,special:m.dir==='h'?'striped-v':'striped-h'});
+      } else if(len>=5){
+        const mid=m.cells[Math.floor(m.cells.length/2)];
+        const type=State.board[mid[0]][mid[1]]?.dataset.type;
+        if(type!==undefined) specials.push({r:mid[0],c:mid[1],type,special:'bomb'});
+      }
+    });
+    const cellCount={};
+    matches.forEach(m=>m.cells.forEach(([r,c])=>{ const k=r+','+c; cellCount[k]=(cellCount[k]||0)+1; }));
+    Object.keys(cellCount).forEach(k=>{
+      if(cellCount[k]>=2){
+        const [r,c]=k.split(',').map(Number);
+        const type=State.board[r][c]?.dataset.type;
+        if(type!==undefined) specials.push({r,c,type,special:'wrapped'});
+      }
+    });
+  }
 
+  // Score with capped combo bonus
+  const effectiveCombo = Math.min(comboLevel, 5);
   const totalCells=removeSet.size;
   const base=totalCells*CONFIG.scorePerCandy;
-  const comboBonus=comboLevel>0?Math.floor(base*0.3*comboLevel):0;
+  const comboBonus=effectiveCombo>0?Math.floor(base*0.3*effectiveCombo):0;
   State.score+=base+comboBonus;
   updateHUD(true);
-  if(comboLevel>0){ Audio.combo(comboLevel); showComboCallout(comboLevel+1); }
+
+  if(effectiveCombo>0){ Audio.combo(effectiveCombo); showComboCallout(effectiveCombo+1); }
   else Audio.match(totalCells);
 
+  // Animate removal, remember removed keys for cascade step
   removeSet.forEach(key=>{
     const [r,c]=key.split(',').map(Number);
     const el=State.board[r][c]; if(!el) return;
     spawnParticles(el); el.classList.add('removing');
+    previouslyRemoved.add(key);
   });
 
   setTimeout(()=>{
@@ -578,7 +601,7 @@ function resolveMatches(matches, comboLevel){
     });
     dropAndRefill(()=>{
       const next=findMatches();
-      if(next.length) resolveMatches(next,comboLevel+1);
+      if(next.length) resolveMatches(next, comboLevel+1, previouslyRemoved);
       else { State.animating=false; afterTurn(); }
     });
   },420);
@@ -666,10 +689,7 @@ function updateHUD(bump){
 /* ============ Turn ============ */
 function afterTurn(){
   autoShuffleIfStuck();
-  if(State.mode==='classic'){
-    State.animating=false;
-    return;
-  }
+  if(State.mode==='classic'){ State.animating=false; return; }
   if(State.score>=State.target) endLevel(true);
   else if(State.movesLeft<=0) endLevel(false);
   else State.animating=false;
@@ -685,7 +705,7 @@ function endLevel(win){
     else if(State.score>=State.target*1.5) stars=2;
     if(State.mode==='adventure'){
       Save.data.stars[State.level]=Math.max(Save.data.stars[State.level]||0,stars);
-      if(State.level>=Save.data.unlocked) Save.data.unlocked=State.level+1; // unlock next
+      if(State.level>=Save.data.unlocked) Save.data.unlocked=State.level+1;
       Save.data.highScore=Math.max(Save.data.highScore,State.score);
       Save.save();
     }
@@ -727,19 +747,18 @@ function startLevel(n, mode='adventure'){
 
   if(mode==='classic'){
     State.timeLeft=60;
+    $('moves').textContent=State.timeLeft;
     State.timerId=setInterval(()=>{
       State.timeLeft--;
       $('moves').textContent=State.timeLeft;
       if(State.timeLeft<=0){ clearInterval(State.timerId); endLevel(false); }
     },1000);
-    $('moves').textContent=State.timeLeft;
   }
 }
 
 /* ============ Level select (infinite) ============ */
 function renderLevelSelect(){
   const grid=$('level-grid'); grid.innerHTML='';
-  // Show unlocked + 6 preview levels beyond the highest unlocked (so it feels endless)
   const maxShow=Math.max(Save.data.unlocked+6, 12);
   for(let n=1;n<=maxShow;n++){
     const btn=document.createElement('button');
