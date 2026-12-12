@@ -19,7 +19,7 @@
     color:var(--text); touch-action:none; user-select:none;}
   #app{position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
   .screen{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:20px; transition:opacity .4s, transform .4s; z-index:10;}
+    padding:20px; transition:opacity .4s, transform .4s; z-index:10; overflow-y:auto;}
   .screen.hidden{opacity:0; pointer-events:none; transform:scale(0.95);}
   .screen.active{opacity:1; pointer-events:auto; transform:scale(1);}
 
@@ -51,15 +51,6 @@
   #moves.low{color:var(--bad); animation:pulseWarn 0.8s infinite;}
   @keyframes pulseWarn{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 
-  #objective{width:100%; max-width:480px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;
-    background:var(--panel); border:1px solid rgba(255,255,255,0.07); border-radius:14px;
-    padding:8px 10px; margin-bottom:10px; font-size:12px; font-weight:700; color:var(--text-dim);}
-  .obj-item{display:flex; align-items:center; gap:5px; background:rgba(255,255,255,0.05);
-    padding:4px 10px; border-radius:20px;}
-  .obj-dot{width:16px; height:16px; border-radius:50%; box-shadow:inset 0 2px 4px rgba(255,255,255,0.5);}
-  .obj-count{color:var(--text); font-weight:900;}
-  .obj-done{opacity:0.5; text-decoration:line-through;}
-
   #board-wrap{position:relative;}
   #board{display:grid; gap:4px; padding:10px;
     background:linear-gradient(135deg,#2b3142,#1e2330);
@@ -67,7 +58,6 @@
     box-shadow:0 20px 55px rgba(0,0,0,0.7), inset 0 2px 8px rgba(255,255,255,0.04);}
   .tile{position:relative; display:flex; align-items:center; justify-content:center; cursor:pointer;
     background:rgba(255,255,255,0.02); border-radius:8px; touch-action:none;}
-  .tile.jelly{background:rgba(116,185,255,0.18); box-shadow:inset 0 0 10px rgba(116,185,255,0.3);}
 
   .candy{width:88%; height:88%; border-radius:38% 62% 55% 45% / 45% 50% 50% 55%;
     position:relative; display:flex; align-items:center; justify-content:center;
@@ -119,7 +109,7 @@
   .overlay p{color:var(--text-dim); margin:0 0 20px; font-size:16px; font-weight:600;}
   .stars{font-size:40px; letter-spacing:6px; margin-bottom:14px; color:#ffd93d; filter:drop-shadow(0 3px 12px rgba(255,217,61,0.5));}
 
-  #level-select{background:radial-gradient(circle at 50% 20%, #1e2436 0%, #12151f 65%, #07080c 100%); overflow-y:auto;}
+  #level-select{background:radial-gradient(circle at 50% 20%, #1e2436 0%, #12151f 65%, #07080c 100%);}
   .level-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:10px;
     max-width:480px; width:100%; padding:14px; margin-top:10px;}
   .level-btn{aspect-ratio:1; border-radius:16px; border:1px solid rgba(255,255,255,0.06); cursor:pointer;
@@ -145,10 +135,23 @@
     border-radius:50%; animation:spin .8s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg)}}
 
+  /* About panel */
+  #about{background:radial-gradient(circle at 50% 20%, #1e2436 0%, #12151f 65%, #07080c 100%);}
+  .about-card{max-width:420px; width:100%; background:var(--panel); border:1px solid rgba(255,255,255,0.08);
+    border-radius:20px; padding:26px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.6);}
+  .about-card h2{color:var(--accent); margin:0 0 6px; font-size:26px;}
+  .about-card .role{color:var(--text-dim); font-size:13px; margin-bottom:18px; letter-spacing:.5px;}
+  .about-card p{color:var(--text-dim); font-size:14px; line-height:1.6; margin:0 0 18px;}
+  .ig-link{display:inline-flex; align-items:center; gap:8px; text-decoration:none; color:#fff; font-weight:700;
+    padding:12px 24px; border-radius:50px; font-size:15px;
+    background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
+    box-shadow:0 6px 18px rgba(220,39,67,0.4); transition:transform .15s;}
+  .ig-link:hover{transform:translateY(-2px);}
+  .ig-link svg{width:20px; height:20px;}
+
   @media (max-width:520px){
     #hud{padding:8px 4px; border-radius:14px; margin-bottom:6px;}
     .stat-value{font-size:17px;} .stat-label{font-size:9px;} .stat{min-width:44px;}
-    #objective{font-size:11px; padding:6px 8px; margin-bottom:6px;}
     #board{gap:3px; padding:7px; border-radius:16px;}
     .btn{padding:14px 34px; font-size:18px;}
   }
@@ -159,9 +162,10 @@
 
   <section id="menu" class="screen active">
     <div class="title">Candy Match</div>
-    <div class="subtitle">Collect · Clear · Conquer</div>
+    <div class="subtitle">Reach the target · Unlock the next level</div>
     <button class="btn" id="btn-play">▶ Play</button>
     <button class="btn secondary" id="btn-classic">⏱ Score Attack (60s)</button>
+    <button class="btn secondary" id="btn-about" style="font-size:16px; padding:12px 30px;">ℹ About Developer</button>
     <div style="margin-top:22px; font-size:12px; color:var(--text-faint);">
       Developer: Krishna Patil Rajput · © Krishna Ajaysing Patil
     </div>
@@ -169,9 +173,26 @@
 
   <section id="level-select" class="screen hidden">
     <h2 style="color:var(--accent2); margin:0 0 4px; font-weight:900;">Select Level</h2>
-    <p style="color:var(--text-dim); margin:0 0 4px; font-size:13px;">Complete objectives to unlock more</p>
+    <p style="color:var(--text-dim); margin:0 0 4px; font-size:13px;">Reach the target to unlock the next level</p>
     <div class="level-grid" id="level-grid"></div>
     <button class="btn small secondary" id="btn-back-menu" style="margin-top:16px;">← Back</button>
+  </section>
+
+  <section id="about" class="screen hidden">
+    <div class="about-card">
+      <h2>Krishna Patil Rajput</h2>
+      <div class="role">Game Developer · Designer · Creator</div>
+      <p>Independent HTML5 game developer focused on building polished, addictive puzzle and arcade experiences that run smoothly on desktop and mobile. Candy Match is built with care — clean mechanics, satisfying feedback, and progressive difficulty.</p>
+      <a class="ig-link" href="https://www.instagram.com/mr.krishna_rajput_12" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+        @mr.krishna_rajput_12
+      </a>
+    </div>
+    <button class="btn small secondary" id="btn-about-back" style="margin-top:18px;">← Back</button>
   </section>
 
   <section id="game" class="screen hidden">
@@ -183,11 +204,9 @@
     <div id="hud">
       <div class="stat"><div class="stat-label">Level</div><div class="stat-value" id="level">1</div></div>
       <div class="stat"><div class="stat-label">Score</div><div class="stat-value" id="score">0</div></div>
-      <div class="stat"><div class="stat-label">Combo</div><div class="stat-value" id="combo">x1</div></div>
+      <div class="stat"><div class="stat-label">Target</div><div class="stat-value" id="target">0</div></div>
       <div class="stat"><div class="stat-label">Moves</div><div class="stat-value" id="moves">0</div></div>
     </div>
-
-    <div id="objective"></div>
 
     <div id="board-wrap">
       <div id="board"></div>
@@ -222,7 +241,7 @@
 </div>
 
 <script>
-/* ============ CrazyGames SDK ============ */
+/* ============ CrazyGames SDK wrapper ============ */
 const CG = (() => {
   let sdk = null, ready = false;
   return {
@@ -248,12 +267,12 @@ const CG = (() => {
         let rewarded = false;
         try {
           s.ad.requestAd('rewarded', {
-            adStarted: () => { $('ad-overlay').classList.add('show'); Audio.mute(); },
+            adStarted: () => { document.getElementById('ad-overlay').classList.add('show'); Audio.mute(); },
             adFinished: () => { rewarded = true; },
             adError: e => console.warn('[CG] ad', e)
-          }).then(() => { $('ad-overlay').classList.remove('show'); Audio.unmute(); resolve({ rewarded }); })
-            .catch(() => { $('ad-overlay').classList.remove('show'); Audio.unmute(); resolve({ rewarded: false }); });
-        } catch(e){ $('ad-overlay').classList.remove('show'); Audio.unmute(); resolve({ rewarded: false }); }
+          }).then(() => { document.getElementById('ad-overlay').classList.remove('show'); Audio.unmute(); resolve({ rewarded }); })
+            .catch(() => { document.getElementById('ad-overlay').classList.remove('show'); Audio.unmute(); resolve({ rewarded: false }); });
+        } catch(e){ document.getElementById('ad-overlay').classList.remove('show'); Audio.unmute(); resolve({ rewarded: false }); }
       });
     }
   };
@@ -287,46 +306,37 @@ const Audio = (() => {
   };
 })();
 
-/* ============ Save ============ */
+/* ============ Save (localStorage — NOT SDK; SDK has no cloud save) ============ */
 const Save = {
-  key:'candyMatchSave_v3',
+  key:'candyMatchSave_v4',
   data:{ unlocked:1, stars:{}, highScore:0, sound:true },
-  load(){ try{ const r=localStorage.getItem(this.key); if(r) this.data=Object.assign(this.data,JSON.parse(r)); }catch(e){} Audio.setEnabled(this.data.sound!==false); },
-  save(){ try{ localStorage.setItem(this.key,JSON.stringify(this.data)); }catch(e){} }
+  load(){
+    try{
+      const r=localStorage.getItem(this.key);
+      if(r) this.data=Object.assign(this.data,JSON.parse(r));
+    }catch(e){}
+    Audio.setEnabled(this.data.sound!==false);
+  },
+  save(){
+    try{ localStorage.setItem(this.key,JSON.stringify(this.data)); }catch(e){}
+  }
 };
 
-/* ============ Levels ============ */
-function designLevels(){
-  const L=[];
-  for(let i=1;i<=10;i++){
-    const need = 8 + i*2;
-    const types = i<4 ? [0] : i<7 ? [0,1] : [0,1,2];
-    L.push({ level:i, moves:20+Math.min(i,8),
-      objective:{ kind:'collect', targets: types.map(t=>({type:t,need,got:0})) },
-      candyTypes:5, jelly:0 });
-  }
-  for(let i=11;i<=20;i++){
-    const cells = 10 + (i-10)*3;
-    L.push({ level:i, moves:22+Math.floor((i-11)/2),
-      objective:{ kind:'jelly', total:cells, cleared:0 },
-      candyTypes:6, jelly:cells });
-  }
-  for(let i=21;i<=30;i++){
-    const need = 2 + Math.floor((i-21)/3);
-    L.push({ level:i, moves:24+Math.floor((i-21)/2),
-      objective:{ kind:'collect', targets:[{type:3,need,got:0}] },
-      candyTypes:6, jelly:0 });
-  }
-  return L;
+/* ============ Level generation (infinite) ============ */
+const CONFIG = { boardSize:8, scorePerCandy:40, baseTarget:1200, growth:1.18, maxMoves:22, minMoves:14 };
+
+function getLevelDef(n){
+  // Infinite: any level number works
+  const target = Math.floor(CONFIG.baseTarget * Math.pow(CONFIG.growth, n-1));
+  const moves = Math.max(CONFIG.minMoves, CONFIG.maxMoves - Math.floor((n-1)*0.4));
+  const candyTypes = Math.min(6, 4 + Math.floor((n-1)/8));
+  return { level:n, target, moves, candyTypes };
 }
-const LEVELS = designLevels();
 
 /* ============ State ============ */
-const CONFIG = { boardSize:8, scorePerCandy:40 };
 const State = {
-  board:[], selected:null, score:0, level:1, movesLeft:0, candyTypes:6,
+  board:[], selected:null, score:0, level:1, movesLeft:0, target:0, candyTypes:6,
   active:false, animating:false, mode:'adventure',
-  objective:null, jelly:new Set(), combo:1,
   timeLeft:0, timerId:null
 };
 const CANDIES = [
@@ -347,29 +357,21 @@ function showScreen(id){
   });
 }
 
-/* ============ Board build ============ */
-function buildBoard(levelDef){
-  boardEl.innerHTML = '';
-  boardEl.style.gridTemplateColumns = `repeat(${CONFIG.boardSize},1fr)`;
-  boardEl.style.gridTemplateRows = `repeat(${CONFIG.boardSize},1fr)`;
-  const size = Math.min(window.innerWidth*0.92, window.innerHeight*0.52, 460);
-  boardEl.style.width = size+'px'; boardEl.style.height = size+'px';
+/* ============ Board ============ */
+function buildBoard(){
+  boardEl.innerHTML='';
+  boardEl.style.gridTemplateColumns=`repeat(${CONFIG.boardSize},1fr)`;
+  boardEl.style.gridTemplateRows=`repeat(${CONFIG.boardSize},1fr)`;
+  const size=Math.min(window.innerWidth*0.92, window.innerHeight*0.52, 460);
+  boardEl.style.width=size+'px'; boardEl.style.height=size+'px';
 
-  State.board = []; State.jelly = new Set();
-  if(levelDef.jelly>0){
-    const total = CONFIG.boardSize*CONFIG.boardSize;
-    while(State.jelly.size < Math.min(levelDef.jelly,total)){
-      State.jelly.add(Math.floor(Math.random()*total));
-    }
-  }
-
+  State.board=[];
   for(let r=0;r<CONFIG.boardSize;r++){
     State.board[r]=[];
     for(let c=0;c<CONFIG.boardSize;c++){
       const tile=document.createElement('div');
       tile.className='tile';
-      if(State.jelly.has(r*CONFIG.boardSize+c)) tile.classList.add('jelly');
-      const candy = createCandyEl(r,c);
+      const candy=createCandyEl(r,c);
       tile.appendChild(candy);
       boardEl.appendChild(tile);
       State.board[r][c]=candy;
@@ -381,27 +383,22 @@ function buildBoard(levelDef){
   if(!hasValidMove()) reshuffleAll();
 }
 
-let pointerStart = null;
+let pointerStart=null;
 function bindTileInput(tile,r,c){
   tile.addEventListener('pointerdown', e=>{
     if(!State.active||State.animating) return;
-    pointerStart = { x:e.clientX, y:e.clientY, r, c };
+    pointerStart={x:e.clientX,y:e.clientY,r,c};
   });
   tile.addEventListener('pointerup', e=>{
     if(!pointerStart) return;
-    const dx = e.clientX - pointerStart.x;
-    const dy = e.clientY - pointerStart.y;
-    const sr = pointerStart.r, sc = pointerStart.c;
-    pointerStart = null;
+    const dx=e.clientX-pointerStart.x, dy=e.clientY-pointerStart.y;
+    const sr=pointerStart.r, sc=pointerStart.c;
+    pointerStart=null;
     if(!State.active||State.animating) return;
-    if(Math.abs(dx)<16 && Math.abs(dy)<16){
-      onTileTap(r,c);
-      return;
-    }
+    if(Math.abs(dx)<16 && Math.abs(dy)<16){ onTileTap(r,c); return; }
     let dr=0,dc=0;
-    if(Math.abs(dx)>Math.abs(dy)) dc = dx>0?1:-1;
-    else dr = dy>0?1:-1;
-    const nr=sc!==undefined?sr+dr:sr, nc=sc!==undefined?sc+dc:c;
+    if(Math.abs(dx)>Math.abs(dy)) dc=dx>0?1:-1; else dr=dy>0?1:-1;
+    const nr=sr+dr, nc=sc+dc;
     if(nr<0||nr>=CONFIG.boardSize||nc<0||nc>=CONFIG.boardSize) return;
     Audio.select();
     attemptSwap(sr,sc,nr,nc);
@@ -413,7 +410,7 @@ function createCandyEl(r,c,forcedType){
   const el=document.createElement('div');
   el.className='candy';
   el.style.animationDelay=((r+c)*12)+'ms';
-  const type = forcedType!==undefined?forcedType:Math.floor(Math.random()*State.candyTypes);
+  const type=forcedType!==undefined?forcedType:Math.floor(Math.random()*State.candyTypes);
   setCandyType(el,type);
   el.dataset.row=r; el.dataset.col=c; el.dataset.special='';
   return el;
@@ -468,7 +465,7 @@ function hasValidMove(){
 function simSwapHasMatch(r1,c1,r2,c2){
   const a=State.board[r1][c1], b=State.board[r2][c2];
   swapData(a,b,r1,c1,r2,c2);
-  const m = findMatches().length>0;
+  const m=findMatches().length>0;
   swapData(a,b,r2,c2,r1,c1);
   return m;
 }
@@ -480,7 +477,7 @@ function swapData(a,b,r1,c1,r2,c2){
 /* ============ Input ============ */
 function onTileTap(r,c){
   if(!State.active||State.animating) return;
-  const candy = State.board[r][c]; if(!candy) return;
+  const candy=State.board[r][c]; if(!candy) return;
   Audio.select();
   if(!State.selected){ State.selected=candy; candy.classList.add('selected'); return; }
   if(State.selected===candy){ candy.classList.remove('selected'); State.selected=null; return; }
@@ -507,7 +504,7 @@ function attemptSwap(r1,c1,r2,c2){
     t1.appendChild(b); t2.appendChild(a);
     swapData(a,b,r1,c1,r2,c2);
 
-    const matches = findMatches();
+    const matches=findMatches();
     if(matches.length){
       State.movesLeft--; updateHUD();
       resolveMatches(matches,0);
@@ -519,14 +516,12 @@ function attemptSwap(r1,c1,r2,c2){
   },180);
 }
 
-/* ============ Unified resolve pipeline ============ */
+/* ============ Unified resolve ============ */
 function resolveMatches(matches, comboLevel){
-  // 1. Collect removal set
-  const removeSet = new Set();
+  const removeSet=new Set();
   matches.forEach(m=>m.cells.forEach(([r,c])=>{ if(State.board[r][c]) removeSet.add(r+','+c); }));
 
-  // 2. Determine specials to create (before removal)
-  const specials=[]; // {r,c,type,special}
+  const specials=[];
   matches.forEach(m=>{
     const len=m.len;
     if(len===4){
@@ -539,7 +534,6 @@ function resolveMatches(matches, comboLevel){
       if(type!==undefined) specials.push({r:mid[0],c:mid[1],type,special:'bomb'});
     }
   });
-  // Cross (wrapped)
   const cellCount={};
   matches.forEach(m=>m.cells.forEach(([r,c])=>{ const k=r+','+c; cellCount[k]=(cellCount[k]||0)+1; }));
   Object.keys(cellCount).forEach(k=>{
@@ -550,52 +544,27 @@ function resolveMatches(matches, comboLevel){
     }
   });
 
-  // 3. Score
-  const totalCells = removeSet.size;
-  const base = totalCells*CONFIG.scorePerCandy;
-  const comboBonus = comboLevel>0 ? Math.floor(base*0.3*comboLevel) : 0;
-  State.score += base+comboBonus;
-  State.combo = Math.max(1, comboLevel+1);
+  const totalCells=removeSet.size;
+  const base=totalCells*CONFIG.scorePerCandy;
+  const comboBonus=comboLevel>0?Math.floor(base*0.3*comboLevel):0;
+  State.score+=base+comboBonus;
   updateHUD(true);
-
   if(comboLevel>0){ Audio.combo(comboLevel); showComboCallout(comboLevel+1); }
   else Audio.match(totalCells);
 
-  // 4. Objective + jelly update (before removal, using current cells)
-  removeSet.forEach(key=>{
-    const [r,c]=key.split(',').map(Number);
-    const el=State.board[r][c]; if(!el) return;
-    // jelly
-    const idx=r*CONFIG.boardSize+c;
-    if(State.jelly.has(idx)){ State.jelly.delete(idx); boardEl.children[idx].classList.remove('jelly'); }
-    // collect objective
-    if(State.objective && State.objective.kind==='collect'){
-      const t=+el.dataset.type;
-      State.objective.targets.forEach(tg=>{ if(tg.type===t && tg.got<tg.need) tg.got++; });
-    }
-  });
-  if(State.objective && State.objective.kind==='jelly'){
-    State.objective.cleared = State.objective.total - State.jelly.size;
-  }
-  renderObjective();
-
-  // 5. Animate removal
   removeSet.forEach(key=>{
     const [r,c]=key.split(',').map(Number);
     const el=State.board[r][c]; if(!el) return;
     spawnParticles(el); el.classList.add('removing');
   });
 
-  // 6. After pop, actually remove from DOM and array
   setTimeout(()=>{
     removeSet.forEach(key=>{
       const [r,c]=key.split(',').map(Number);
       const el=State.board[r][c];
-      if(el && el.parentNode) el.parentNode.removeChild(el);
+      if(el&&el.parentNode) el.parentNode.removeChild(el);
       State.board[r][c]=null;
     });
-
-    // 7. Place specials on the now-empty cells
     specials.forEach(sp=>{
       if(State.board[sp.r][sp.c]===null){
         const el=createCandyEl(sp.r,sp.c,sp.type);
@@ -607,15 +576,10 @@ function resolveMatches(matches, comboLevel){
         Audio.special();
       }
     });
-
-    // 8. Drop + refill
     dropAndRefill(()=>{
-      const next = findMatches();
-      if(next.length) resolveMatches(next, comboLevel+1);
-      else {
-        State.animating=false;
-        afterTurn();
-      }
+      const next=findMatches();
+      if(next.length) resolveMatches(next,comboLevel+1);
+      else { State.animating=false; afterTurn(); }
     });
   },420);
 }
@@ -626,7 +590,7 @@ function showComboCallout(n){
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
 }
 
-/* ============ Gravity + refill ============ */
+/* ============ Gravity ============ */
 function dropAndRefill(done){
   const N=CONFIG.boardSize; let moved=false;
   for(let c=0;c<N;c++){
@@ -691,126 +655,112 @@ function autoShuffleIfStuck(){
 
 /* ============ HUD ============ */
 function updateHUD(bump){
-  $('score').textContent = State.score;
-  $('level').textContent = State.level;
-  $('combo').textContent = 'x'+(State.combo||1);
-  $('moves').textContent = State.movesLeft;
-  $('moves').classList.toggle('low', State.movesLeft<=5 && State.movesLeft>0);
+  $('score').textContent=State.score;
+  $('level').textContent=State.level;
+  $('target').textContent=State.target;
+  $('moves').textContent=State.movesLeft;
+  $('moves').classList.toggle('low', State.movesLeft<=5&&State.movesLeft>0);
   if(bump){ const s=$('score'); s.classList.add('bump'); setTimeout(()=>s.classList.remove('bump'),200); }
 }
-function renderObjective(){
-  const el=$('objective'); const obj=State.objective; if(!obj){ el.innerHTML=''; return; }
-  if(obj.kind==='collect'){
-    el.innerHTML=obj.targets.map(t=>{
-      const done=t.got>=t.need;
-      return `<div class="obj-item ${done?'obj-done':''}">
-        <div class="obj-dot" style="background:${CANDIES[t.type].color}"></div>
-        <span class="obj-count">${Math.min(t.got,t.need)}/${t.need}</span>
-      </div>`;
-    }).join('');
-  } else if(obj.kind==='jelly'){
-    el.innerHTML=`<div class="obj-item">🟦 Jelly: <span class="obj-count">${obj.cleared}/${obj.total}</span></div>`;
-  }
-}
 
-/* ============ Turn / win ============ */
+/* ============ Turn ============ */
 function afterTurn(){
   autoShuffleIfStuck();
-  if(isObjectiveComplete()) endLevel(true);
-  else if(State.mode!=='classic' && State.movesLeft<=0) endLevel(false);
+  if(State.mode==='classic'){
+    State.animating=false;
+    return;
+  }
+  if(State.score>=State.target) endLevel(true);
+  else if(State.movesLeft<=0) endLevel(false);
   else State.animating=false;
 }
-function isObjectiveComplete(){
-  const o=State.objective; if(!o) return false;
-  if(o.kind==='collect') return o.targets.every(t=>t.got>=t.need);
-  if(o.kind==='jelly') return o.cleared>=o.total;
-  return false;
-}
+
 function endLevel(win){
   State.active=false; CG.gameplayStop();
   clearInterval(State.timerId);
   if(win){
     Audio.win(); CG.happytime();
     let stars=1;
-    if(State.movesLeft>=5) stars=3; else if(State.movesLeft>=2) stars=2;
+    if(State.score>=State.target*2) stars=3;
+    else if(State.score>=State.target*1.5) stars=2;
     if(State.mode==='adventure'){
-      Save.data.stars[State.level] = Math.max(Save.data.stars[State.level]||0, stars);
-      if(State.level>=Save.data.unlocked) Save.data.unlocked = Math.min(30, State.level+1);
-      Save.data.highScore = Math.max(Save.data.highScore, State.score);
+      Save.data.stars[State.level]=Math.max(Save.data.stars[State.level]||0,stars);
+      if(State.level>=Save.data.unlocked) Save.data.unlocked=State.level+1; // unlock next
+      Save.data.highScore=Math.max(Save.data.highScore,State.score);
       Save.save();
     }
     $('win-stars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
-    $('win-score').textContent='Score: '+State.score;
+    $('win-score').textContent='Score: '+State.score+' / Target: '+State.target;
     $('win-overlay').classList.add('show');
   } else {
     Audio.lose();
-    $('lose-title').textContent = State.mode==='classic' ? "Time's Up!" : 'Out of Moves!';
-    $('lose-score').textContent='Score: '+State.score;
+    $('lose-title').textContent=State.mode==='classic'?"Time's Up!":'Out of Moves!';
+    $('lose-score').textContent='Score: '+State.score+' / Target: '+State.target;
     $('lose-overlay').classList.add('show');
   }
 }
 
-/* ============ Start ============ */
-function startLevel(levelNum, mode='adventure'){
+/* ============ Start level ============ */
+function startLevel(n, mode='adventure'){
   clearInterval(State.timerId);
-  State.mode=mode; State.level=levelNum;
+  State.mode=mode; State.level=n;
   State.score=0; State.selected=null; State.animating=false; State.active=true;
-  State.combo=1;
   pointerStart=null;
 
   let def;
-  if(mode==='adventure') def=LEVELS[levelNum-1];
-  else if(mode==='classic') def={ level:1, moves:9999, candyTypes:6, jelly:0,
-    objective:{kind:'collect',targets:[{type:0,need:9999,got:0}]} };
+  if(mode==='adventure') def=getLevelDef(n);
+  else def={ level:1, target:Infinity, moves:9999, candyTypes:6 };
 
   State.movesLeft=def.moves;
+  State.target=def.target;
   State.candyTypes=def.candyTypes;
-  State.objective=JSON.parse(JSON.stringify(def.objective));
 
   $('win-overlay').classList.remove('show');
   $('lose-overlay').classList.remove('show');
   $('pause-overlay').classList.remove('show');
   $('combo-callout').classList.remove('show');
 
-  buildBoard(def);
-  updateHUD(); renderObjective();
-  $('objective').style.display = mode==='classic' ? 'none' : 'flex';
+  buildBoard();
+  updateHUD();
   showScreen('game');
   CG.gameplayStart(); CG.loadingStop();
 
   if(mode==='classic'){
     State.timeLeft=60;
-    $('objective').style.display='flex';
-    $('objective').innerHTML=`<div class="obj-item">⏱ Time: <span class="obj-count" id="timer">60</span>s</div>`;
     State.timerId=setInterval(()=>{
       State.timeLeft--;
-      const t=$('timer'); if(t) t.textContent=State.timeLeft;
+      $('moves').textContent=State.timeLeft;
       if(State.timeLeft<=0){ clearInterval(State.timerId); endLevel(false); }
     },1000);
+    $('moves').textContent=State.timeLeft;
   }
 }
 
-/* ============ Level select ============ */
+/* ============ Level select (infinite) ============ */
 function renderLevelSelect(){
   const grid=$('level-grid'); grid.innerHTML='';
-  LEVELS.forEach(lv=>{
+  // Show unlocked + 6 preview levels beyond the highest unlocked (so it feels endless)
+  const maxShow=Math.max(Save.data.unlocked+6, 12);
+  for(let n=1;n<=maxShow;n++){
     const btn=document.createElement('button');
-    const unlocked = lv.level<=Save.data.unlocked;
-    const stars = Save.data.stars[lv.level]||0;
+    const unlocked=n<=Save.data.unlocked;
+    const stars=Save.data.stars[n]||0;
     btn.className='level-btn '+(stars>0?'completed':unlocked?'unlocked':'locked');
-    btn.innerHTML=`<div>${lv.level}</div><div class="level-stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`;
-    if(unlocked) btn.onclick=()=>startLevel(lv.level,'adventure');
+    btn.innerHTML=`<div>${n}</div><div class="level-stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`;
+    if(unlocked) btn.onclick=()=>startLevel(n,'adventure');
     grid.appendChild(btn);
-  });
+  }
 }
 
 /* ============ UI wiring ============ */
 function wireUI(){
   $('btn-play').onclick=()=>{ renderLevelSelect(); showScreen('level-select'); };
   $('btn-classic').onclick=()=>startLevel(1,'classic');
+  $('btn-about').onclick=()=>showScreen('about');
+  $('btn-about-back').onclick=()=>showScreen('menu');
   $('btn-back-menu').onclick=()=>showScreen('menu');
 
-  $('btn-next').onclick=()=>{ $('win-overlay').classList.remove('show'); startLevel(Math.min(30,State.level+1),'adventure'); };
+  $('btn-next').onclick=()=>{ $('win-overlay').classList.remove('show'); startLevel(State.level+1,'adventure'); };
   $('btn-win-menu').onclick=()=>{ $('win-overlay').classList.remove('show'); showScreen('menu'); };
   $('btn-retry').onclick=()=>{ $('lose-overlay').classList.remove('show'); startLevel(State.level,State.mode); };
   $('btn-lose-menu').onclick=()=>{ $('lose-overlay').classList.remove('show'); showScreen('menu'); };
@@ -824,22 +774,15 @@ function wireUI(){
       $('lose-overlay').classList.remove('show');
       updateHUD();
       CG.gameplayStart();
-      if(State.mode==='classic'){
-        State.timerId=setInterval(()=>{
-          State.timeLeft--;
-          const t=$('timer'); if(t) t.textContent=State.timeLeft;
-          if(State.timeLeft<=0){ clearInterval(State.timerId); endLevel(false); }
-        },1000);
-      }
     }
   };
 
   $('btn-pause').onclick=()=>{ if(!State.active) return; State.active=false; CG.gameplayStop(); clearInterval(State.timerId); $('pause-overlay').classList.add('show'); };
   $('btn-resume').onclick=()=>{ $('pause-overlay').classList.remove('show'); State.active=true; CG.gameplayStart();
-    if(State.mode==='classic' && State.timeLeft>0){
+    if(State.mode==='classic'&&State.timeLeft>0){
       State.timerId=setInterval(()=>{
         State.timeLeft--;
-        const t=$('timer'); if(t) t.textContent=State.timeLeft;
+        $('moves').textContent=State.timeLeft;
         if(State.timeLeft<=0){ clearInterval(State.timerId); endLevel(false); }
       },1000);
     }
@@ -850,7 +793,7 @@ function wireUI(){
 
   document.addEventListener('touchmove', e=>{ if(e.target.closest('#board')) e.preventDefault(); }, {passive:false});
   window.addEventListener('resize', ()=>{
-    if(!$('game').classList.contains('hidden') && State.board.length){
+    if(!$('game').classList.contains('hidden')&&State.board.length){
       const s=Math.min(window.innerWidth*0.92, window.innerHeight*0.52, 460);
       boardEl.style.width=s+'px'; boardEl.style.height=s+'px';
     }
@@ -868,7 +811,7 @@ function wireUI(){
   CG.loadingStop();
 
   document.addEventListener('visibilitychange', ()=>{
-    if(document.hidden && State.active){ State.active=false; CG.gameplayStop(); clearInterval(State.timerId); $('pause-overlay').classList.add('show'); }
+    if(document.hidden&&State.active){ State.active=false; CG.gameplayStop(); clearInterval(State.timerId); $('pause-overlay').classList.add('show'); }
   });
 })();
 </script>
